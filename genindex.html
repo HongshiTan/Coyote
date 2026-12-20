@@ -47,6 +47,7 @@
 <li class="toctree-l1"><a class="reference internal" href="intro/features.html">Features</a></li>
 <li class="toctree-l1"><a class="reference internal" href="intro/quick-start.html">Quick start</a></li>
 <li class="toctree-l1"><a class="reference internal" href="intro/v80-notes.html">V80 notes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="intro/vck5000-notes.html">VCK5000 notes</a></li>
 <li class="toctree-l1"><a class="reference internal" href="intro/faq.html">Frequently asked questions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="intro/publications.html">Citation and publications</a></li>
 <li class="toctree-l1"><a class="reference internal" href="intro/release-notes.html">Release notes</a></li>
@@ -108,7 +109,7 @@
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="api/driver.html#_CPPv417alloc_card_memoryP9vfpga_devP8uint64_t8uint32_tb7int32_t">alloc_card_memory (C++ function)</a>
 </li>
-      <li><a href="api/driver.html#_CPPv421alloc_reconfig_bufferP12reconfig_devm5pid_t8uint32_t">alloc_reconfig_buffer (C++ function)</a>
+      <li><a href="api/driver.html#_CPPv421alloc_reconfig_bufferP12reconfig_devP4filem5pid_t8uint32_t">alloc_reconfig_buffer (C++ function)</a>
 </li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
@@ -256,6 +257,8 @@
 </li>
       <li><a href="api/sw.html#_CPPv4N6coyote11CoyoteAlloc13gpu_dmabuf_fdE">coyote::CoyoteAlloc::gpu_dmabuf_fd (C++ member)</a>
 </li>
+      <li><a href="api/sw.html#_CPPv4N6coyote11CoyoteAlloc15lazy_card_allocE">coyote::CoyoteAlloc::lazy_card_alloc (C++ member)</a>
+</li>
       <li><a href="api/sw.html#_CPPv4N6coyote11CoyoteAlloc3memE">coyote::CoyoteAlloc::mem (C++ member)</a>
 </li>
       <li><a href="api/sw.html#_CPPv4N6coyote11CoyoteAlloc9mem_blockE">coyote::CoyoteAlloc::mem_block (C++ member)</a>
@@ -295,8 +298,6 @@
       <li><a href="api/sw.html#_CPPv4N6coyote10CoyoteOper16REMOTE_RDMA_SENDE">coyote::CoyoteOper::REMOTE_RDMA_SEND (C++ enumerator)</a>
 </li>
       <li><a href="api/sw.html#_CPPv4N6coyote10CoyoteOper17REMOTE_RDMA_WRITEE">coyote::CoyoteOper::REMOTE_RDMA_WRITE (C++ enumerator)</a>
-</li>
-      <li><a href="api/sw.html#_CPPv4N6coyote10CoyoteOper15REMOTE_TCP_SENDE">coyote::CoyoteOper::REMOTE_TCP_SEND (C++ enumerator)</a>
 </li>
       <li><a href="api/sw.html#_CPPv4N6coyote6cRcnfgE">coyote::cRcnfg (C++ class)</a>
 </li>
@@ -400,8 +401,6 @@
 </li>
       <li><a href="api/sw.html#_CPPv4N6coyote8cService16daemonSigHandlerEi">coyote::cService::daemonSigHandler (C++ function)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="api/sw.html#_CPPv4N6coyote8cService6deviceE">coyote::cService::device (C++ member)</a>
 </li>
       <li><a href="api/sw.html#_CPPv4N6coyote8cService11getInstanceENSt6stringEb7int32_t8uint32_tb8uint16_t">coyote::cService::getInstance (C++ function)</a>
@@ -412,6 +411,8 @@
 </li>
       <li><a href="api/sw.html#_CPPv4N6coyote8cService10is_runningE">coyote::cService::is_running (C++ member)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="api/sw.html#_CPPv4N6coyote8cService4portE">coyote::cService::port (C++ member)</a>
 </li>
       <li><a href="api/sw.html#_CPPv4N6coyote8cService15processRequestsEi">coyote::cService::processRequests (C++ function)</a>
@@ -496,9 +497,15 @@
 </li>
       <li><a href="api/sw.html#_CPPv4N6coyote7cThread9closeConnEv">coyote::cThread::closeConn (C++ function)</a>
 </li>
+      <li><a href="api/sw.html#_CPPv4N6coyote7cThread12closeConnTcpE8uint16_t">coyote::cThread::closeConnTcp (C++ function)</a>
+</li>
+      <li><a href="api/sw.html#_CPPv4N6coyote7cThread15closeTcpSessionE8uint16_t">coyote::cThread::closeTcpSession (C++ function)</a>
+</li>
       <li><a href="api/sw.html#_CPPv4N6coyote7cThread7cmd_cntE">coyote::cThread::cmd_cnt (C++ member)</a>
 </li>
       <li><a href="api/sw.html#_CPPv4N6coyote7cThread8cnfg_regE">coyote::cThread::cnfg_reg (C++ member)</a>
+</li>
+      <li><a href="api/sw.html#_CPPv4N6coyote7cThread12cnfg_reg_avxE">coyote::cThread::cnfg_reg_avx (C++ member)</a>
 </li>
       <li><a href="api/sw.html#_CPPv4N6coyote7cThread6connfdE">coyote::cThread::connfd (C++ member)</a>
 </li>
@@ -540,9 +547,13 @@
 </li>
       <li><a href="api/sw.html#_CPPv4N6coyote7cThread8initRDMAE8uint64_t8uint16_tPKcPv">coyote::cThread::initRDMA (C++ function)</a>
 </li>
-      <li><a href="api/sw.html#_CPPv4N6coyote7cThread6invokeE10CoyoteOper5tcpSgb">coyote::cThread::invoke (C++ function)</a>, <a href="api/sw.html#_CPPv4N6coyote7cThread6invokeE10CoyoteOper6rdmaSgb">[1]</a>, <a href="api/sw.html#_CPPv4N6coyote7cThread6invokeE10CoyoteOper6syncSg">[2]</a>, <a href="api/sw.html#_CPPv4N6coyote7cThread6invokeE10CoyoteOper7localSg7localSgb">[3]</a>, <a href="api/sw.html#_CPPv4N6coyote7cThread6invokeE10CoyoteOper7localSgb">[4]</a>
+      <li><a href="api/sw.html#_CPPv4N6coyote7cThread6invokeE10CoyoteOper6rdmaSgb">coyote::cThread::invoke (C++ function)</a>, <a href="api/sw.html#_CPPv4N6coyote7cThread6invokeE10CoyoteOper6syncSg">[1]</a>, <a href="api/sw.html#_CPPv4N6coyote7cThread6invokeE10CoyoteOper7localSg7localSgb">[2]</a>, <a href="api/sw.html#_CPPv4N6coyote7cThread6invokeE10CoyoteOper7localSgb">[3]</a>
 </li>
       <li><a href="api/sw.html#_CPPv4N6coyote7cThread12is_connectedE">coyote::cThread::is_connected (C++ member)</a>
+</li>
+      <li><a href="api/sw.html#_CPPv4N6coyote7cThread9listenTcpE8uint16_t8uint32_t">coyote::cThread::listenTcp (C++ function)</a>
+</li>
+      <li><a href="api/sw.html#_CPPv4NK6coyote7cThread13localCmdQueueE8uint64_t">coyote::cThread::localCmdQueue (C++ function)</a>
 </li>
       <li><a href="api/sw.html#_CPPv4N6coyote7cThread4lockEv">coyote::cThread::lock (C++ function)</a>
 </li>
@@ -554,6 +565,10 @@
 </li>
       <li><a href="api/sw.html#_CPPv4N6coyote7cThread10munmapFpgaEv">coyote::cThread::munmapFpga (C++ function)</a>
 </li>
+      <li><a href="api/sw.html#_CPPv4N6coyote7cThread11openConnTcpE8uint32_t8uint16_t8uint32_t">coyote::cThread::openConnTcp (C++ function)</a>
+</li>
+      <li><a href="api/sw.html#_CPPv4N6coyote7cThread11pollTcpStatE11CnfgLegRegs11CnfgAvxRegs8uint64_t8uint32_tR8uint64_t">coyote::cThread::pollTcpStat (C++ function)</a>
+</li>
       <li><a href="api/sw.html#_CPPv4N6coyote7cThread7postCmdE8uint64_t8uint64_t8uint64_t8uint64_t">coyote::cThread::postCmd (C++ function)</a>
 </li>
       <li><a href="api/sw.html#_CPPv4NK6coyote7cThread10printDebugEv">coyote::cThread::printDebug (C++ function)</a>
@@ -562,17 +577,31 @@
 </li>
       <li><a href="api/sw.html#_CPPv4N6coyote7cThread7readAckEv">coyote::cThread::readAck (C++ function)</a>
 </li>
+      <li><a href="api/sw.html#_CPPv4N6coyote7cThread17readCmdQueuesUsedEv">coyote::cThread::readCmdQueuesUsed (C++ function)</a>
+</li>
+      <li><a href="api/sw.html#_CPPv4N6coyote7cThread11releaseConnEv">coyote::cThread::releaseConn (C++ function)</a>
+</li>
+      <li><a href="api/sw.html#_CPPv4N6coyote7cThread16releaseResourcesEv">coyote::cThread::releaseResources (C++ function)</a>
+</li>
       <li><a href="api/sw.html#_CPPv4N6coyote7cThread7sendAckE8uint32_t">coyote::cThread::sendAck (C++ function)</a>
 </li>
       <li><a href="api/sw.html#_CPPv4N6coyote7cThread6setCSRE8uint64_t8uint32_t">coyote::cThread::setCSR (C++ function)</a>
 </li>
       <li><a href="api/sw.html#_CPPv4N6coyote7cThread6sockfdE">coyote::cThread::sockfd (C++ member)</a>
 </li>
+      <li><a href="api/sw.html#_CPPv4N6coyote7cThread13stopListenTcpE8uint16_t8uint32_t">coyote::cThread::stopListenTcp (C++ function)</a>
+</li>
+      <li><a href="api/sw.html#_CPPv4N6coyote7cThread9tcp_portsE">coyote::cThread::tcp_ports (C++ member)</a>
+</li>
+      <li><a href="api/sw.html#_CPPv4N6coyote7cThread12tcp_sessionsE">coyote::cThread::tcp_sessions (C++ member)</a>
+</li>
+      <li><a href="api/sw.html#_CPPv4N6coyote7cThread10tcpPortReqE8uint16_t8uint32_t">coyote::cThread::tcpPortReq (C++ function)</a>
+</li>
       <li><a href="api/sw.html#_CPPv4N6coyote7cThread13terminate_efdE">coyote::cThread::terminate_efd (C++ member)</a>
 </li>
       <li><a href="api/sw.html#_CPPv4N6coyote7cThread6unlockEv">coyote::cThread::unlock (C++ function)</a>
 </li>
-      <li><a href="api/sw.html#_CPPv4N6coyote7cThread7userMapEPv8uint64_t7int32_t">coyote::cThread::userMap (C++ function)</a>
+      <li><a href="api/sw.html#_CPPv4N6coyote7cThread7userMapEPv8uint64_t7int32_tb">coyote::cThread::userMap (C++ function)</a>
 </li>
       <li><a href="api/sw.html#_CPPv4N6coyote7cThread9userUnmapEPv">coyote::cThread::userUnmap (C++ function)</a>
 </li>
@@ -583,6 +612,8 @@
       <li><a href="api/sw.html#_CPPv4N6coyote7cThread5wbackE">coyote::cThread::wback (C++ member)</a>
 </li>
       <li><a href="api/sw.html#_CPPv4N6coyote7cThread14writeQpContextE8uint32_t">coyote::cThread::writeQpContext (C++ function)</a>
+</li>
+      <li><a href="api/sw.html#_CPPv4N6coyote7cThread11writeTcpRegE11CnfgLegRegs11CnfgAvxRegs8uint64_t">coyote::cThread::writeTcpReg (C++ function)</a>
 </li>
       <li><a href="api/sw.html#_CPPv4N6coyote7cThreadD0Ev">coyote::cThread::~cThread (C++ function)</a>
 </li>
@@ -597,8 +628,6 @@
       <li><a href="api/sw.html#_CPPv4N6coyote12isRemoteReadE10CoyoteOper">coyote::isRemoteRead (C++ function)</a>
 </li>
       <li><a href="api/sw.html#_CPPv4N6coyote12isRemoteSendE10CoyoteOper">coyote::isRemoteSend (C++ function)</a>
-</li>
-      <li><a href="api/sw.html#_CPPv4N6coyote11isRemoteTcpE10CoyoteOper">coyote::isRemoteTcp (C++ function)</a>
 </li>
       <li><a href="api/sw.html#_CPPv4N6coyote13isRemoteWriteE10CoyoteOper">coyote::isRemoteWrite (C++ function)</a>
 </li>
@@ -633,14 +662,6 @@
       <li><a href="api/sw.html#_CPPv4N6coyote6syncSg4addrE">coyote::syncSg::addr (C++ member)</a>
 </li>
       <li><a href="api/sw.html#_CPPv4N6coyote6syncSg3lenE">coyote::syncSg::len (C++ member)</a>
-</li>
-      <li><a href="api/sw.html#_CPPv4N6coyote5tcpSgE">coyote::tcpSg (C++ struct)</a>
-</li>
-      <li><a href="api/sw.html#_CPPv4N6coyote5tcpSg4destE">coyote::tcpSg::dest (C++ member)</a>
-</li>
-      <li><a href="api/sw.html#_CPPv4N6coyote5tcpSg3lenE">coyote::tcpSg::len (C++ member)</a>
-</li>
-      <li><a href="api/sw.html#_CPPv4N6coyote5tcpSg6streamE">coyote::tcpSg::stream (C++ member)</a>
 </li>
       <li><a href="api/driver.html#_CPPv418create_sysfs_entryP15bus_driver_data">create_sysfs_entry (C++ function)</a>
 </li>
@@ -688,8 +709,6 @@
 </li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="api/driver.html#_CPPv420free_reconfig_bufferP12reconfig_dev8uint64_t5pid_t8uint32_t">free_reconfig_buffer (C++ function)</a>
-</li>
       <li><a href="api/driver.html#_CPPv420free_reconfig_deviceP15bus_driver_data">free_reconfig_device (C++ function)</a>
 </li>
       <li><a href="api/driver.html#_CPPv418free_vfpga_devicesP15bus_driver_data">free_vfpga_devices (C++ function)</a>
@@ -720,7 +739,7 @@
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="api/driver.html#_CPPv415migrate_to_hostP9vfpga_devP10user_pages">migrate_to_host (C++ function)</a>
 </li>
-      <li><a href="api/driver.html#_CPPv415mmu_handler_gupP9vfpga_dev8uint64_t8uint64_t7int32_t7int32_t5pid_t7int32_t">mmu_handler_gup (C++ function)</a>
+      <li><a href="api/driver.html#_CPPv415mmu_handler_gupP9vfpga_dev8uint64_t8uint64_t7int32_t7int32_t5pid_t7int32_tb">mmu_handler_gup (C++ function)</a>
 </li>
       <li><a href="api/driver.html#_CPPv412msix_capableP7pci_dev">msix_capable (C++ function)</a>
 </li>
@@ -762,19 +781,27 @@
 </li>
       <li><a href="api/driver.html#_CPPv417read_shell_configP15bus_driver_data">read_shell_config (C++ function)</a>
 </li>
-      <li><a href="api/driver.html#_CPPv418reconfig_dev_ioctlP4filejm">reconfig_dev_ioctl (C++ function)</a>
+      <li><a href="api/driver.html#_CPPv417reconfig_buff_getP12reconfig_dev8uint64_t5pid_t8uint32_t">reconfig_buff_get (C++ function)</a>
 </li>
-      <li><a href="api/driver.html#_CPPv417reconfig_dev_mmapP4fileP14vm_area_struct">reconfig_dev_mmap (C++ function)</a>
+      <li><a href="api/driver.html#_CPPv417reconfig_buff_putP22reconfig_buff_metadata">reconfig_buff_put (C++ function)</a>
+</li>
+      <li><a href="api/driver.html#_CPPv418reconfig_check_lenP22reconfig_buff_metadata8uint64_t">reconfig_check_len (C++ function)</a>
+</li>
+      <li><a href="api/driver.html#_CPPv418reconfig_dev_ioctlP4filejm">reconfig_dev_ioctl (C++ function)</a>
 </li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/driver.html#_CPPv417reconfig_dev_mmapP4fileP14vm_area_struct">reconfig_dev_mmap (C++ function)</a>
+</li>
       <li><a href="api/driver.html#_CPPv417reconfig_dev_openP5inodeP4file">reconfig_dev_open (C++ function)</a>
 </li>
       <li><a href="api/driver.html#_CPPv420reconfig_dev_releaseP5inodeP4file">reconfig_dev_release (C++ function)</a>
 </li>
+      <li><a href="api/driver.html#_CPPv423reconfig_free_curr_buffP12reconfig_dev">reconfig_free_curr_buff (C++ function)</a>
+</li>
       <li><a href="api/driver.html#_CPPv412reconfig_isriPv">reconfig_isr (C++ function)</a>
 </li>
-      <li><a href="api/driver.html#_CPPv417reconfigure_startP12reconfig_dev8uint64_t8uint64_t5pid_t8uint32_t">reconfigure_start (C++ function)</a>
+      <li><a href="api/driver.html#_CPPv417reconfigure_startP12reconfig_devP22reconfig_buff_metadata8uint64_t">reconfigure_start (C++ function)</a>
 </li>
       <li><a href="api/driver.html#_CPPv418remove_sysfs_entryP15bus_driver_data">remove_sysfs_entry (C++ function)</a>
 </li>
@@ -804,7 +831,7 @@
 </li>
       <li><a href="api/driver.html#_CPPv422teardown_vfpga_devicesP15bus_driver_data">teardown_vfpga_devices (C++ function)</a>
 </li>
-      <li><a href="api/driver.html#_CPPv418tlb_get_user_pagesP9vfpga_devP15pf_aligned_desc5pid_tP11task_structP9mm_struct7int32_t">tlb_get_user_pages (C++ function)</a>
+      <li><a href="api/driver.html#_CPPv418tlb_get_user_pagesP9vfpga_devP15pf_aligned_desc5pid_tP11task_structP9mm_struct7int32_tb">tlb_get_user_pages (C++ function)</a>
 </li>
       <li><a href="api/driver.html#_CPPv411tlb_map_gupP9vfpga_devP15pf_aligned_descP10user_pages5pid_t">tlb_map_gup (C++ function)</a>
 </li>
@@ -834,15 +861,17 @@
 </li>
       <li><a href="api/driver.html#_CPPv417vfpga_dev_releaseP5inodeP4file">vfpga_dev_release (C++ function)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="api/driver.html#_CPPv49vfpga_isriPv">vfpga_isr (C++ function)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="api/driver.html#_CPPv420vfpga_notify_handlerP11work_struct">vfpga_notify_handler (C++ function)</a>
 </li>
       <li><a href="api/driver.html#_CPPv420vfpga_pfault_handlerP11work_struct">vfpga_pfault_handler (C++ function)</a>
 </li>
       <li><a href="api/driver.html#_CPPv422vfpga_register_eventfdP9vfpga_devii">vfpga_register_eventfd (C++ function)</a>
+</li>
+      <li><a href="api/driver.html#_CPPv426vfpga_release_notificationP9vfpga_devi">vfpga_release_notification (C++ function)</a>
 </li>
       <li><a href="api/driver.html#_CPPv424vfpga_unregister_eventfdP9vfpga_devi">vfpga_unregister_eventfd (C++ function)</a>
 </li>
@@ -858,7 +887,7 @@
   <hr/>
 
   <div role="contentinfo">
-    <p>&#169; Copyright 2025, System Group, ETH Zurich.</p>
+    <p>&#169; Copyright 2025-2026, System Group, ETH Zurich.</p>
   </div>
 
   Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a

@@ -19,7 +19,7 @@
     <script src="../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="Frequently asked questions" href="faq.html" />
+    <link rel="next" title="VCK5000 notes" href="vck5000-notes.html" />
     <link rel="prev" title="Quick start" href="quick-start.html" /> 
 </head>
 
@@ -55,10 +55,12 @@
 <li class="toctree-l2"><a class="reference internal" href="#vivado-version-compatibility">Vivado version compatibility</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#pcie-configuration-performance">PCIe configuration &amp; performance</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#hbm-configuration-performance">HBM configuration &amp; performance</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#ddr-configuration">DDR configuration</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#dynamic-reconfiguration">Dynamic reconfiguration</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#tuning-clock-frequency-timing-closure">Tuning clock frequency &amp; timing closure</a></li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="vck5000-notes.html">VCK5000 notes</a></li>
 <li class="toctree-l1"><a class="reference internal" href="faq.html">Frequently asked questions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="publications.html">Citation and publications</a></li>
 <li class="toctree-l1"><a class="reference internal" href="release-notes.html">Release notes</a></li>
@@ -101,7 +103,7 @@
 <span id="id1"></span><h1>V80 notes<a class="headerlink" href="#v80-notes" title="Link to this heading"></a></h1>
 <section id="introduction">
 <h2>Introduction<a class="headerlink" href="#introduction" title="Link to this heading"></a></h2>
-<p><a class="reference external" href="https://github.com/fpgasystems/Coyote/pull/193">PR #193</a> introduces support for the V80 in Coyote, while maintaining full compatibilty with supported UltraScale+ devices (U55C, U250, U280).
+<p><a class="reference external" href="https://github.com/fpgasystems/Coyote/pull/193">PR #193</a> introduces support for the V80 in Coyote, while maintaining full compatibilty with supported UltraScale+ devices (U55C, U250, U280, U200).
 In short, the new features for the V80 are:</p>
 <ul class="simple">
 <li><p>Data movement via the hardended QDMA, with support for both PCIe Gen 4x16 and PCIe Gen 5x8 configurations. The QDMA is configured in streaming and bypass mode, similar to the XDMA on UltraScale+ devices.</p></li>
@@ -113,7 +115,7 @@ In short, the new features for the V80 are:</p>
 <p class="admonition-title">Note</p>
 <p>Coyote aims to provide a program once, run anywhere environment for supported devices. This means that applications developed and tested on one device (e.g., U55C) can also run on another device, such as the V80, without modifications.</p>
 </div>
-<p>Networking support will be added shortly. Additionally, as needed, a future pull request can also include support for DDR memory (currently, the V80 is only configured to use HBM).</p>
+<p>Networking support will be added shortly. By default, the V80 uses HBM as card memory; the on-board DDR4 can be used instead (see DDR configuration below).</p>
 <p>The following table summarises the examples/features supported on the V80:</p>
 <table class="docutils align-default">
 <thead>
@@ -155,6 +157,12 @@ In short, the new features for the V80 are:</p>
 <tr class="row-even"><td><p>11 Traffic sniffer</p></td>
 <td><p>❌</p></td>
 </tr>
+<tr class="row-odd"><td><p>12 SpinalHDL</p></td>
+<td><p>✅</p></td>
+</tr>
+<tr class="row-even"><td><p>13 TCP/IP</p></td>
+<td><p>❌</p></td>
+</tr>
 </tbody>
 </table>
 <div class="admonition tip">
@@ -174,7 +182,7 @@ In short, the new features for the V80 are:</p>
 </div>
 <p>Additionally, with the introduction of the V80, when compiling the driver, the target platform must be specified:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>make<span class="w"> </span><span class="nv">TARGET_PLATFORM</span><span class="o">=</span>versal<span class="w">             </span><span class="c1"># For Versal devices, i.e. the V80</span>
-make<span class="w"> </span><span class="nv">TARGET_PLATFORM</span><span class="o">=</span>ultrascale_plus<span class="w">    </span><span class="c1"># For UltraScale+ devices, i.e. U55C, U250, U280</span>
+make<span class="w"> </span><span class="nv">TARGET_PLATFORM</span><span class="o">=</span>ultrascale_plus<span class="w">    </span><span class="c1"># For UltraScale+ devices, i.e. U55C, U250, U280, U200</span>
 </pre></div>
 </div>
 <dl class="simple">
@@ -252,7 +260,7 @@ set<span class="o">(</span>PCIE_GEN<span class="w"> </span><span class="m">5</sp
 <p>Higher throughput can be achieved by increasing the clock frequency. More details can be found in the section on tuning clock frequency and timing closure below.</p>
 </div>
 <p>In case of stalling host-to-device transfers, it is recommended to query the QDMA debug registers from sysfs and compare against the QDMA specification for Versal:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>cat<span class="w"> </span>/sys/kernel/coyte_sysfs_0/cyt_attr_qdma_debug_regs
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>cat<span class="w"> </span>/sys/kernel/coyote_sysfs_0/cyt_attr_qdma_debug_regs
 </pre></div>
 </div>
 </section>
@@ -263,8 +271,8 @@ so-called “HBM_NMUs”. The V80 includes up to 64 HBM_NMUs, each capable of de
 <p>Like on other devices, the number of HBM channels for a single vFPGA, which directly corresponds to the number of HBM_NMUs, can be set in Coyote by setting the <cite>N_CARD_AXI</cite> variable during hardware synthesis.
 Given <cite>N_REGIONS</cite> vFPGAs with <cite>N_CARD_AXI</cite> HBM channels, there will be <cite>N_CARD_AXI * N_REGIONS</cite> HBM channels available in Coyote.</p>
 <p>Coyote supports two implementations of HBM on the V80: “block” and “unified”. The mode can be set by setting the <cite>HBM_IMPL</cite> variable in CMake during hardware synthesis:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>set<span class="o">(</span>HBM_IMPL<span class="w"> </span><span class="s2">&quot;unified&quot;</span><span class="o">)</span><span class="w"> </span><span class="c1"># for the &quot;unified&quot; implementation</span>
-set<span class="o">(</span>HBM_IMPL<span class="w"> </span><span class="s2">&quot;block&quot;</span><span class="o">)</span><span class="w">   </span><span class="c1"># for the &quot;block&quot; implementation</span>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>set<span class="o">(</span>HBM_IMPL<span class="w"> </span><span class="s2">"unified"</span><span class="o">)</span><span class="w"> </span><span class="c1"># for the "unified" implementation</span>
+set<span class="o">(</span>HBM_IMPL<span class="w"> </span><span class="s2">"block"</span><span class="o">)</span><span class="w">   </span><span class="c1"># for the "block" implementation</span>
 </pre></div>
 </div>
 <p>“unified” matches the existing implementation from UltraScale+ devices, allowing each HBM_NMU to access the entire memory space.
@@ -278,10 +286,11 @@ identfied by the <cite>mem_block</cite> paramter, which can take a value between
 void<span class="w"> </span>*mem<span class="w"> </span><span class="o">=</span><span class="w"> </span>coyote_thread.getMem<span class="o">({</span>.alloc<span class="w"> </span><span class="o">=</span><span class="w"> </span>coyote::CoyoteAllocType::HPF,<span class="w"> </span>.size<span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">4096</span>,<span class="w"> </span>.mem_block<span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">2</span><span class="o">})</span><span class="p">;</span>
 
 //<span class="w"> </span>Create<span class="w"> </span>scatter-gather<span class="w"> </span><span class="o">(</span>SG<span class="o">)</span><span class="w"> </span>entry
-//<span class="w"> </span>NOTE:<span class="w"> </span>In<span class="w"> </span><span class="s2">&quot;block&quot;</span><span class="w"> </span>mode,<span class="w"> </span>the<span class="w"> </span>.dest<span class="w"> </span>MUST<span class="w"> </span>match<span class="w"> </span>the<span class="w"> </span>mem_block<span class="w"> </span>where<span class="w"> </span>the<span class="w"> </span>buffer<span class="w"> </span>is<span class="w"> </span>allocated.<span class="w"> </span>If<span class="w"> </span>it<span class="w"> </span>does<span class="w"> </span>not<span class="w"> </span>match,<span class="w"> </span>the<span class="w"> </span>transfer<span class="w"> </span>will<span class="w"> </span>stall.
+//<span class="w"> </span>NOTE:<span class="w"> </span>In<span class="w"> </span><span class="s2">"block"</span><span class="w"> </span>mode,<span class="w"> </span>the<span class="w"> </span>.dest<span class="w"> </span>MUST<span class="w"> </span>match<span class="w"> </span>the<span class="w"> </span>mem_block<span class="w"> </span>where<span class="w"> </span>the<span class="w"> </span>buffer<span class="w"> </span>is<span class="w"> </span>allocated.<span class="w"> </span>If<span class="w"> </span>it<span class="w"> </span>does<span class="w"> </span>not<span class="w"> </span>match,<span class="w"> </span>the<span class="w"> </span>transfer<span class="w"> </span>will<span class="w"> </span>stall.
 coyote::localSg<span class="w"> </span><span class="nv">sg</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">{</span><span class="w"> </span>.addr<span class="w"> </span><span class="o">=</span><span class="w"> </span>mem,<span class="w"> </span>.len<span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">4096</span>,<span class="w"> </span>.stream<span class="w"> </span><span class="o">=</span><span class="w"> </span>coyote::STRM_CARD,<span class="w"> </span>.dest<span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">2</span><span class="w"> </span><span class="o">}</span><span class="p">;</span>
 </pre></div>
 </div>
+<p>Independently of the HBM implementation (which sets how HBM_NMUs connect to the HBM channels through the NoC), <cite>HBM_ADDR_MAP</cite> sets the address map of the HBM memory controller, i.e. how an address within a pseudo-channel is split into row, bank, stack ID (SID) and column. By default (<cite>auto</cite>), “unified” uses Vivado’s predefined <cite>ROW_BANK_COLUMN_BGO</cite> map and “block” uses Coyote’s user-defined map (<cite>1BG-15RA-1SID-2BA-5CA-1BG</cite>). <cite>-DHBM_ADDR_MAP=row_bank_column_bgo</cite> or <cite>-DHBM_ADDR_MAP=coyote_block</cite> selects one of the two maps for either implementation; this changes the stride at which small strided accesses conflict.</p>
 <div class="admonition tip">
 <p class="admonition-title">Tip</p>
 <p>The “unified” implementation matches the <cite>Uniform Random</cite> and the block implementation matches the <cite>Point-to-Point</cite> memory mapping. More details can be found in <a class="reference external" href="https://docs.amd.com/r/en-US/pg313-network-on-chip/Routing-Use-Cases-and-HBM-Subsystems">AMD docs on NoC tuning.</a></p>
@@ -295,8 +304,17 @@ coyote::localSg<span class="w"> </span><span class="nv">sg</span><span class="w"
 to automatically spread out the HBM_NMUs accross the FPGA fabric. However, Coyote also includes abstractions (memory virtualization), as well as clock domain crossing (CDCs), to ensure
 data is delivered to the vFPGA at the correct clock frequency, increasing design complexity.</p>
 <p>On the V80, Coyote has been tested up to 32 HBM_NMUs. More channels can be used by reducing the
-clock frequencies (<cite>SCLK_F</cite>, <cite>ACLK_F</cite>, <cite>HCLK_F</cite>), tuning number of outstanding transaction (<cite>N_OUTSANDING</cite>) and packetization size (<cite>PMTU_BYTES</cite>), which affect data FIFO depths,
-and/or disabling the shell floorplan (see section on tuning clock frequency and timing closure below).</p>
+clock frequencies (<cite>SCLK_F</cite>, <cite>ACLK_F</cite>, <cite>HCLK_F</cite>), tuning number of outstanding transaction (<cite>N_OUTSTANDING</cite>) and packetization size (<cite>PMTU_CARD</cite>), which affect data FIFO depths,
+and/or disabling the shell floorplan (see section on tuning clock frequency and timing closure below).
+Designs with many HBM_NMUs can also try other implementation directives per step (see the note on <cite>BUILD_OPT</cite> below).</p>
+</section>
+<section id="ddr-configuration">
+<h2>DDR configuration<a class="headerlink" href="#ddr-configuration" title="Link to this heading"></a></h2>
+<p>Instead of HBM, a shell can use the V80’s on-board 4 GB DDR4 memory (the DIMM slot is not supported). The card memory type is set with <cite>CARD_MEM</cite> (<cite>auto</cite>, the default, selects HBM on the V80):</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>cmake<span class="w"> </span>../<span class="w"> </span>-DFDEV_NAME<span class="o">=</span>v80<span class="w"> </span>-DCARD_MEM<span class="o">=</span>ddr<span class="w"> </span>-DBUILD_STATIC<span class="o">=</span><span class="m">1</span><span class="w"> </span>-DBUILD_SHELL<span class="o">=</span><span class="m">0</span><span class="w"> </span>-DEN_SHELL_PBLOCK<span class="o">=</span><span class="m">0</span>
+</pre></div>
+</div>
+<p>The prebuilt static layer has no DDR pins and the DDR memory controller is outside the shell floorplan, so DDR shells are built with the static layer, without the shell pblock and without <cite>EN_PR</cite> (no shell or vFPGA reconfiguration).</p>
 </section>
 <section id="dynamic-reconfiguration">
 <h2>Dynamic reconfiguration<a class="headerlink" href="#dynamic-reconfiguration" title="Link to this heading"></a></h2>
@@ -341,13 +359,13 @@ As such, achieving high-throughput designs on the V80 can be done by increasing 
 </div>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># An example of setting the static and shell clock frequency to 350 MHz</span>
 <span class="c1"># Place-route-is done with optimisation directives for better timing closure (BUILD_OPT=1)</span>
-cmake<span class="w"> </span>-DFDEV_NAME<span class="o">=</span>v80<span class="w"> </span>-DBUILD_STATIC<span class="o">=</span><span class="m">1</span><span class="w"> </span>-DBUILD_SHELL<span class="o">=</span><span class="m">0</span><span class="w"> </span>-DSCLK_F<span class="o">=</span><span class="m">350</span><span class="w"> </span>-ACLK_F<span class="o">=</span><span class="m">350</span><span class="w"> </span>-DBUILD_OPT<span class="o">=</span><span class="m">1</span><span class="w"> </span>../
+cmake<span class="w"> </span>-DFDEV_NAME<span class="o">=</span>v80<span class="w"> </span>-DBUILD_STATIC<span class="o">=</span><span class="m">1</span><span class="w"> </span>-DBUILD_SHELL<span class="o">=</span><span class="m">0</span><span class="w"> </span>-DSCLK_F<span class="o">=</span><span class="m">350</span><span class="w"> </span>-DACLK_F<span class="o">=</span><span class="m">350</span><span class="w"> </span>-DBUILD_OPT<span class="o">=</span><span class="m">1</span><span class="w"> </span>../
 make<span class="w"> </span>project<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>make<span class="w"> </span>bitgen
 </pre></div>
 </div>
 <div class="admonition attention">
 <p class="admonition-title">Attention</p>
-<p>When BUILD_OPT is set to 1, Coyote will use advanced Vivado directives for better timing closure. However, starting with Vivado 2024.2 on Versal devices, ML-based placer directives (i.e. <cite>Auto_*</cite> directives) are no longer supported. Instead Coyote defaults to <cite>AggressiveExplore</cite> for placement. In case of timing closure issues, please refer to Vivado documentation for other placement directives to try and modify <cite>scripts/impl/pnr_shell.tcl</cite> accordingly.</p>
+<p>When BUILD_OPT is set to 1, Coyote will use advanced Vivado directives for better timing closure. However, starting with Vivado 2024.2 on Versal devices, ML-based placer directives (i.e. <cite>Auto_*</cite> directives) are no longer supported. Instead Coyote defaults to <cite>AggressiveExplore</cite> for placement. If <cite>AggressiveExplore</cite> fails with an internal placer error (Place 30-8497, seen on Vivado 2025.1), the flow automatically retries with <cite>Explore</cite>. In case of timing closure issues, other directives can be set per step without editing the scripts, e.g. <cite>-DPLACE_DIRECTIVE=Explore</cite> (also <cite>OPT_DIRECTIVE</cite>, <cite>PLACE_PHYS_OPT_DIRECTIVE</cite>, <cite>ROUTE_DIRECTIVE</cite>, <cite>ROUTE_PHYS_OPT_DIRECTIVE</cite>); see the Vivado documentation for valid directives. Placer subdirectives (e.g. <cite>GPlace.ForceSpreading.high</cite> to spread logic) can be passed as a <cite>;</cite>-separated list with <cite>PLACE_SUBDIRECTIVE</cite>, which requires <cite>PLACE_DIRECTIVE</cite>. For example, the placement used for congested many-NMU designs: <cite>-DBUILD_OPT=1 -DPLACE_DIRECTIVE=AggressiveExplore -DPLACE_SUBDIRECTIVE=”Floorplan.ExtraTimingUpdate;GPlace.ForceSpreading.high;GPlace.ExtraTimingUpdate;DPlace.ReducePinDensity.high;DPlace.ExtraTimingOpt.high;DPlace.ExtraTimingUpdate”</cite>.</p>
 </div>
 <div class="admonition tip">
 <p class="admonition-title">Tip</p>
@@ -371,13 +389,13 @@ make<span class="w"> </span>project<span class="w"> </span><span class="o">&amp;
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
         <a href="quick-start.html" class="btn btn-neutral float-left" title="Quick start" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="faq.html" class="btn btn-neutral float-right" title="Frequently asked questions" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="vck5000-notes.html" class="btn btn-neutral float-right" title="VCK5000 notes" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>
 
   <div role="contentinfo">
-    <p>&#169; Copyright 2025, System Group, ETH Zurich.</p>
+    <p>&#169; Copyright 2025-2026, System Group, ETH Zurich.</p>
   </div>
 
   Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a

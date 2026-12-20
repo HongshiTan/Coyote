@@ -20,7 +20,7 @@
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
     <link rel="next" title="Citation and publications" href="publications.html" />
-    <link rel="prev" title="V80 notes" href="v80-notes.html" /> 
+    <link rel="prev" title="VCK5000 notes" href="vck5000-notes.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -50,6 +50,7 @@
 <li class="toctree-l1"><a class="reference internal" href="features.html">Features</a></li>
 <li class="toctree-l1"><a class="reference internal" href="quick-start.html">Quick start</a></li>
 <li class="toctree-l1"><a class="reference internal" href="v80-notes.html">V80 notes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="vck5000-notes.html">VCK5000 notes</a></li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Frequently asked questions</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="#coyote-concepts">Coyote concepts</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#system-set-up-compatibility">System set-up &amp; compatibility</a></li>
@@ -117,8 +118,8 @@ For example, one could have a set-up where two vFPGAs are used for e.g., encrypt
 
 <span class="nb">validation_checks_hw</span><span class="p">()</span>
 <span class="nb">load_apps</span><span class="w"> </span><span class="p">(</span>
-<span class="w">    </span><span class="s">VFPGA_C0_0</span><span class="w"> </span><span class="s2">&quot;apps/encryption&quot;</span>
-<span class="w">    </span><span class="s">VFPGA_C0_1</span><span class="w"> </span><span class="s2">&quot;apps/compression&quot;</span>
+<span class="w">    </span><span class="s">VFPGA_C0_0</span><span class="w"> </span><span class="s2">"apps/encryption"</span>
+<span class="w">    </span><span class="s">VFPGA_C0_1</span><span class="w"> </span><span class="s2">"apps/compression"</span>
 <span class="p">)</span>
 
 <span class="nb">create_hw</span><span class="p">()</span>
@@ -152,18 +153,18 @@ For more details on the nuances of shell reconfiguration, see <em>Example 5: She
 <span class="nb">set</span><span class="p">(</span><span class="s">N_CONFIG</span><span class="w"> </span><span class="s">2</span><span class="p">)</span>
 
 <span class="c"># Manual floorplanning for PR</span>
-<span class="nb">set</span><span class="p">(</span><span class="s">FPLAN_PATH</span><span class="w"> </span><span class="s2">&quot;${CMAKE_SOURCE_DIR}/floorplans/streaming_fplan_u55c.xdc&quot;</span><span class="p">)</span>
+<span class="nb">set</span><span class="p">(</span><span class="s">FPLAN_PATH</span><span class="w"> </span><span class="s2">"${CMAKE_SOURCE_DIR}/floorplans/streaming_fplan_u55c.xdc"</span><span class="p">)</span>
 
 <span class="nb">validation_checks_hw</span><span class="p">()</span>
 
 <span class="nb">load_apps</span><span class="w"> </span><span class="p">(</span>
 <span class="w">    </span><span class="c"># First configuration, of 2 vFPGAs</span>
-<span class="w">    </span><span class="s">VFPGA_C0_0</span><span class="w"> </span><span class="s2">&quot;apps/encryption&quot;</span>
-<span class="w">    </span><span class="s">VFPGA_C0_1</span><span class="w"> </span><span class="s2">&quot;apps/vector_add&quot;</span>
+<span class="w">    </span><span class="s">VFPGA_C0_0</span><span class="w"> </span><span class="s2">"apps/encryption"</span>
+<span class="w">    </span><span class="s">VFPGA_C0_1</span><span class="w"> </span><span class="s2">"apps/vector_add"</span>
 
 <span class="w">    </span><span class="c"># Second configuration, of 2 vFPGAs</span>
-<span class="w">    </span><span class="s">VFPGA_C0_0</span><span class="w"> </span><span class="s2">&quot;apps/compression&quot;</span>
-<span class="w">    </span><span class="s">VFPGA_C0_1</span><span class="w"> </span><span class="s2">&quot;apps/vector_multiply&quot;</span>
+<span class="w">    </span><span class="s">VFPGA_C1_0</span><span class="w"> </span><span class="s2">"apps/compression"</span>
+<span class="w">    </span><span class="s">VFPGA_C1_1</span><span class="w"> </span><span class="s2">"apps/vector_multiply"</span>
 <span class="p">)</span>
 
 <span class="nb">create_hw</span><span class="p">()</span>
@@ -172,7 +173,7 @@ For more details on the nuances of shell reconfiguration, see <em>Example 5: She
 <p>In the example above, Coyote is initially loaded with two applications: encryption and a vector addition module. Later, these two apps can be swapped out for compression and vector multiplication logic.
 However, in both configurations, memory and RDMA remain enabled.
 Unlike shell reconfiguration, which can be done at any time from software, PR must be enabled before hardware synthesis and requires a manual floorplan for each vFPGA.
-For more details on the nuances of partial reconfiguration, see <em>Example 9: Partial reconfiguration</em>.</p>
+For more details on the nuances of partial reconfiguration, see <em>Example 10: Application reconfiguration and background services</em>.</p>
 <p><strong>What happens when an application is too big for a vFPGA?</strong></p>
 <p>There is a common misconception that needs to be clarified before answering this question: vFPGAs with strict physical boundaries only exist if Coyote is built with partial reconfiguration (PR) (see above for more details).
 If this is not the case (<code class="code docutils literal notranslate"><span class="pre">EN_PR</span> <span class="pre">=</span> <span class="pre">0</span></code>), Coyote’s dynamic layer will contain the services and user applications (vFPGAs). All user applications will be placed in the dynamic layer, and with no need for reconfiguration of them, they are only limited by the available resources on the FPGA.
@@ -187,13 +188,13 @@ Therefore, when using Coyote with PR, you should ensure your floorplan can accom
 <span class="nb">validation_checks_hw</span><span class="p">()</span>
 
 <span class="nb">load_apps</span><span class="w"> </span><span class="p">(</span>
-<span class="w">    </span><span class="s">VFPGA_C0_0</span><span class="w"> </span><span class="s2">&quot;apps/encryption&quot;</span>
+<span class="w">    </span><span class="s">VFPGA_C0_0</span><span class="w"> </span><span class="s2">"apps/encryption"</span>
 <span class="p">)</span>
 
 <span class="nb">create_hw</span><span class="p">()</span>
 </pre></div>
 </div>
-<p>A good example for an application with more than one input stream to host memory is Example 3: Multi-threaded AES Encryption.</p>
+<p>A good example for an application with more than one input stream to host memory is Example 8: Multi-threaded AES Encryption.</p>
 <p><strong>What kind of memory allocation does Coyote support? Are there any restrictions on the buffer type used for data transfers in Coyote?</strong></p>
 <p>To allocate memory in Coyote, there are two options:</p>
 <ul class="simple">
@@ -218,15 +219,15 @@ Therefore, when using Coyote with PR, you should ensure your floorplan can accom
 <li><p>For the basic Coyote functionality, a Linux kernel with version &gt;= 5 is sufficient. We have extensively tested Coyote with Linux 5.4, Linux 5.15, Linux 6.2 and Linux 6.8.</p></li>
 <li><p>For GPU peer-to-peer (P2P), a Linux version &gt;= 6.2 is required.</p></li>
 <li><p>Hugepages enabled.</p></li>
-<li><p>For compiling the Coyote software stack, CMake &gt;= 3.5 with support for C++17 is required.</p></li>
+<li><p>For compiling the Coyote software stack, CMake &gt;= 3.16 with support for C++17 is required.</p></li>
 </ul>
 </div></blockquote>
 </li>
 <li><p>FPGAs &amp; Vivado:</p>
 <blockquote>
 <div><ul class="simple">
-<li><p>Coyote currently supports the AMD Alveo U55C, V80, U280 and U250.</p></li>
-<li><p>Coyote has to be built with Vivado design suite, including Vitis HLS. Coyote supports Vivado/Vitis HLS &gt;= 2022.1. Note, on the V80, we recommend using Vivado 2024.2 or newer.</p></li>
+<li><p>Coyote currently supports the AMD Alveo U55C, V80, U280, U250 and U200.</p></li>
+<li><p>Coyote has to be built with Vivado design suite, including Vitis HLS. Coyote supports Vivado/Vitis HLS 2022.2 to 2026.1 (2022.1 is deprecated and no longer actively supported, but should still work). Note, on the V80, the pre-routed static checkpoint requires Vivado 2024.2 or newer; older versions must rebuild the static layer (<code class="docutils literal notranslate"><span class="pre">BUILD_STATIC=1</span> <span class="pre">BUILD_SHELL=0</span></code>).</p></li>
 <li><p>All network-related Coyote configurations are built using the UltraScale+ Integrated 100G Ethernet Subsystem, for which a valid license must be obtained.</p></li>
 </ul>
 </div></blockquote>
@@ -234,7 +235,7 @@ Therefore, when using Coyote with PR, you should ensure your floorplan can accom
 <li><p>GPUs: When targeting GPU-FPGA P2P DMA (Example 6), Coyote supports AMD Instinct GPUs via ROCm &gt;= 6.0 and NVIDIA GPUs via CUDA &gt;= 12.2 with the open-source driver (required for DMA-Buf export support). Both require Linux &gt;= 6.2.</p></li>
 </ul>
 <p><strong>Does Coyote work on the AMD Alveo V80?</strong></p>
-<p>Yes! In additon to supporting AMD UltraScale+ platforms (U55C, U280, U250), Coyote also supports AMD’s latest Alveo V80 card, which is based on the AMD Versal architecture.
+<p>Yes! In additon to supporting AMD UltraScale+ platforms (U55C, U280, U250, U200), Coyote also supports AMD’s latest Alveo V80 card, which is based on the AMD Versal architecture.
 Nearly all of Coyote’s features, including streaming host-device data movement, HBM, memory virtualization, interrupts, multi-tenancy and reconfiguration are supported on the V80.
 Networking support, with RDMA and TCP/IP, will be added in the near future.</p>
 <p>On the V80, Coyote supports both PCIe Gen 5x8 and PCIe Gen4x16, leading to 20 - 23 GBps host - FPGA throughput. Regarding HBM performance, Coyote implements a new partitioned HBM implementation on the V80, leading to 300+ GBps throughput with memory virtualization (though more can be achieved by tuning clock frequency etc.)</p>
@@ -296,11 +297,11 @@ Since the static layer seldom changes Coyote provides a pre-routed and locked st
 Now, recall that Place-and-Route is not deterministic; therefore, even if we used the same static layer module, its routed checkpoint can differ from one Vivado run to another.
 This can cause issues in shell reconfiguration as there is no guarantee that the connections from the two shells (which are linked against different static layers) are in the same place.
 Therefore, if both the shells where built using the <em>shell</em> build flow, they can be reconfigured at run-time.
-But, if we tried to program the FPGA with the bitstream from <em>Example 1: Static HW Design &amp; Data Movement Initiated by the CPU</em> (built using <em>static</em> flow, routing the static layer from scratch) and then reconfigure with the shell from <em>Example 2: HLS Vector Addition</em> (built using <em>shell</em> flow and linked using the pre-provided design checkpoint), it would not work.</p>
+But, if we tried to program the FPGA with a bitstream built using the <em>static</em> flow (<code class="docutils literal notranslate"><span class="pre">BUILD_STATIC</span> <span class="pre">=</span> <span class="pre">1</span></code>, routing the static layer from scratch) and then reconfigure with the shell from <em>Example 2: HLS Vector Addition</em> (built using the <em>shell</em> flow and linked using the pre-provided design checkpoint), it would not work.</p>
 <p>If you tried reconfiguring and your system is stuck, a full system reboot is often required. At the very least, terminating the program, re-programming the FPGA and re-inserting the driver are a must.</p>
 <p><strong>Help, socket can’t bind during RDMA set-up</strong>
 If you get the following error:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>terminate<span class="w"> </span>called<span class="w"> </span>after<span class="w"> </span>throwing<span class="w"> </span>an<span class="w"> </span>instance<span class="w"> </span>of<span class="w"> </span><span class="s1">&#39;std::runtime_error&#39;</span>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>terminate<span class="w"> </span>called<span class="w"> </span>after<span class="w"> </span>throwing<span class="w"> </span>an<span class="w"> </span>instance<span class="w"> </span>of<span class="w"> </span><span class="s1">'std::runtime_error'</span>
 <span class="w">    </span>what<span class="o">()</span>:<span class="w">  </span>ERROR:<span class="w"> </span>Could<span class="w"> </span>not<span class="w"> </span><span class="nb">bind</span><span class="w"> </span>a<span class="w"> </span>socket
 Aborted
 </pre></div>
@@ -365,7 +366,7 @@ A typical example where an ILA is connected an AXI Stream could look like the fo
 </dd>
 </dl>
 </li>
-<li><p><strong>TCL script</strong> In this case, the entry should be added to <em>common_infrastructure.tcl</em>. An example TCL script for above ILA is:</p>
+<li><p><strong>TCL script</strong> In this case, the entry should be added to the vFPGA’s <em>init_ip.tcl</em> (see <em>examples/01_hello_world/hw/src/init_ip.tcl</em>); on Versal, use <code class="docutils literal notranslate"><span class="pre">axis_ila</span></code> instead of <code class="docutils literal notranslate"><span class="pre">ila</span></code>. An example TCL script for above ILA is:</p>
 <blockquote>
 <div><div class="highlight-tcl notranslate"><div class="highlight"><pre><span></span><span class="nv">create_ip</span><span class="w"> </span><span class="o">-</span>name<span class="w"> </span>ila<span class="w"> </span><span class="o">-</span>vendor<span class="w"> </span>xilinx.com<span class="w"> </span><span class="o">-</span>library<span class="w"> </span>ip<span class="w"> </span><span class="o">-</span>module_name<span class="w"> </span>ila_axi_check
 
@@ -442,14 +443,14 @@ Make sure to include as much information as possible (i.e. your system setup, co
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="v80-notes.html" class="btn btn-neutral float-left" title="V80 notes" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="vck5000-notes.html" class="btn btn-neutral float-left" title="VCK5000 notes" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
         <a href="publications.html" class="btn btn-neutral float-right" title="Citation and publications" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>
 
   <div role="contentinfo">
-    <p>&#169; Copyright 2025, System Group, ETH Zurich.</p>
+    <p>&#169; Copyright 2025-2026, System Group, ETH Zurich.</p>
   </div>
 
   Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
