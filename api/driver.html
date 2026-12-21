@@ -49,7 +49,6 @@
 <li class="toctree-l1"><a class="reference internal" href="../intro/features.html">Features</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../intro/quick-start.html">Quick start</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../intro/v80-notes.html">V80 notes</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../intro/vck5000-notes.html">VCK5000 notes</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../intro/faq.html">Frequently asked questions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../intro/publications.html">Citation and publications</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../intro/release-notes.html">Release notes</a></li>
@@ -177,7 +176,21 @@
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="#pci-xdma-h">pci_xdma.h</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#pci-qdma-h">pci_qdma.h</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#pci-qdma-core-h">pci_qdma_core.h</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#pci-qdma-cpm5-ext-h">pci_qdma_cpm5_ext.h</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#_CPPv428cpm5_wait_until_busy_clearedP15bus_driver_data"><code class="docutils literal notranslate"><span class="pre">cpm5_wait_until_busy_cleared()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#_CPPv418cpm5_clear_ctx_regP15bus_driver_data7int32_t7int32_t"><code class="docutils literal notranslate"><span class="pre">cpm5_clear_ctx_reg()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#_CPPv423cpm5_invalidate_ctx_regP15bus_driver_data7int32_t7int32_t"><code class="docutils literal notranslate"><span class="pre">cpm5_invalidate_ctx_reg()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#_CPPv417cpm5_enable_queueP15bus_driver_data7int32_tbb8uint32_t"><code class="docutils literal notranslate"><span class="pre">cpm5_enable_queue()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#_CPPv418cpm5_enable_queuesP15bus_driver_data"><code class="docutils literal notranslate"><span class="pre">cpm5_enable_queues()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#_CPPv419cpm5_disable_queuesP15bus_driver_data"><code class="docutils literal notranslate"><span class="pre">cpm5_disable_queues()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#pci-qdma-cpm4-ext-h">pci_qdma_cpm4_ext.h</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#_CPPv418cpm4_enable_queuesP15bus_driver_data"><code class="docutils literal notranslate"><span class="pre">cpm4_enable_queues()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#_CPPv419cpm4_disable_queuesP15bus_driver_data"><code class="docutils literal notranslate"><span class="pre">cpm4_disable_queues()</span></code></a></li>
+</ul>
+</li>
 </ul>
 </li>
 </ul>
@@ -1270,9 +1283,134 @@
 <h2>pci_xdma.h<a class="headerlink" href="#pci-xdma-h" title="Link to this heading"></a></h2>
 <p>Contains functions for loading and setting up the Coyote driver on PCI platforms with the XDMA core. </p>
 </section>
-<section id="pci-qdma-h">
-<h2>pci_qdma.h<a class="headerlink" href="#pci-qdma-h" title="Link to this heading"></a></h2>
+<section id="pci-qdma-core-h">
+<h2>pci_qdma_core.h<a class="headerlink" href="#pci-qdma-core-h" title="Link to this heading"></a></h2>
 <p>Contains functions for loading and setting up the Coyote driver on PCI platforms with the QDMA core. </p>
+<p>The queue setup differs between the QDMA of a CPM5 (V80, pci_qdma_cpm5_ext.h) and a CPM4 (VCK5000, pci_qdma_cpm4_ext.h). </p>
+</section>
+<section id="pci-qdma-cpm5-ext-h">
+<h2>pci_qdma_cpm5_ext.h<a class="headerlink" href="#pci-qdma-cpm5-ext-h" title="Link to this heading"></a></h2>
+<p>Queue setup for the QDMA of CPM5 devices (V80); the rest of the QDMA driver is in pci_qdma_core.h. </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-functions">Functions</p>
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv428cpm5_wait_until_busy_clearedP15bus_driver_data">
+<span id="_CPPv328cpm5_wait_until_busy_clearedP15bus_driver_data"></span><span id="_CPPv228cpm5_wait_until_busy_clearedP15bus_driver_data"></span><span id="cpm5_wait_until_busy_cleared__bus_driver_dataP"></span><span class="target" id="pci__qdma__cpm5__ext_8h_1a5fca80a7451439fa2ef876d6c69520fd"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">cpm5_wait_until_busy_cleared</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="n"><span class="pre">bus_driver_data</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">bd_data</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv428cpm5_wait_until_busy_clearedP15bus_driver_data" title="Link to this definition"></a><br /></dt>
+<dd><p>Utility function, checks that queue context busy bit isn’t set, meaning new values can be written to the regs. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>data</strong> – Pointer to the bus driver data structure, containing Coyote device information </p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>0 once clear; -ENODEV if the card is gone (reads all ones), -ETIMEDOUT if it stays busy </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv418cpm5_clear_ctx_regP15bus_driver_data7int32_t7int32_t">
+<span id="_CPPv318cpm5_clear_ctx_regP15bus_driver_data7int32_t7int32_t"></span><span id="_CPPv218cpm5_clear_ctx_regP15bus_driver_data7int32_t7int32_t"></span><span id="cpm5_clear_ctx_reg__bus_driver_dataP.int32_t.int32_t"></span><span class="target" id="pci__qdma__cpm5__ext_8h_1af289ba4adaa3e1e9efb54abb13123f88"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">cpm5_clear_ctx_reg</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="n"><span class="pre">bus_driver_data</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">bd_data</span></span>, <span class="n"><span class="pre">int32_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">qid</span></span>, <span class="n"><span class="pre">int32_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">sel</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv418cpm5_clear_ctx_regP15bus_driver_data7int32_t7int32_t" title="Link to this definition"></a><br /></dt>
+<dd><p>Utility function, clears a given context of a queue. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>data</strong> – Pointer to the bus driver data structure, containing Coyote device information </p></li>
+<li><p><strong>qid</strong> – Queue ID </p></li>
+<li><p><strong>sel</strong> – The context to be cleared, options are listed in the QDMA specification from PG347 (v3.4), p301 </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv423cpm5_invalidate_ctx_regP15bus_driver_data7int32_t7int32_t">
+<span id="_CPPv323cpm5_invalidate_ctx_regP15bus_driver_data7int32_t7int32_t"></span><span id="_CPPv223cpm5_invalidate_ctx_regP15bus_driver_data7int32_t7int32_t"></span><span id="cpm5_invalidate_ctx_reg__bus_driver_dataP.int32_t.int32_t"></span><span class="target" id="pci__qdma__cpm5__ext_8h_1af2ff72b02378c2233bec710d99526758"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">cpm5_invalidate_ctx_reg</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="n"><span class="pre">bus_driver_data</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">bd_data</span></span>, <span class="n"><span class="pre">int32_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">qid</span></span>, <span class="n"><span class="pre">int32_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">sel</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv423cpm5_invalidate_ctx_regP15bus_driver_data7int32_t7int32_t" title="Link to this definition"></a><br /></dt>
+<dd><p>Utility function, invalidates a given context of a queue. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>data</strong> – Pointer to the bus driver data structure, containing Coyote device information </p></li>
+<li><p><strong>qid</strong> – Queue ID </p></li>
+<li><p><strong>sel</strong> – The context to be invalidated, options are listed in the QDMA specification from PG347 (v3.4), p301 </p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv417cpm5_enable_queueP15bus_driver_data7int32_tbb8uint32_t">
+<span id="_CPPv317cpm5_enable_queueP15bus_driver_data7int32_tbb8uint32_t"></span><span id="_CPPv217cpm5_enable_queueP15bus_driver_data7int32_tbb8uint32_t"></span><span id="cpm5_enable_queue__bus_driver_dataP.int32_t.b.b.uint32_t"></span><span class="target" id="pci__qdma__cpm5__ext_8h_1ae1484f8109d473c591cdaddd1107138d"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">cpm5_enable_queue</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="n"><span class="pre">bus_driver_data</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">data</span></span>, <span class="n"><span class="pre">int32_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">qid</span></span>, <span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">c2h</span></span>, <span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">is_mm</span></span>, <span class="n"><span class="pre">uint32_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">mm_chn</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv417cpm5_enable_queueP15bus_driver_data7int32_tbb8uint32_t" title="Link to this definition"></a><br /></dt>
+<dd><p>Enables a single C2H or H2C queue. </p>
+<p>This function initializes a QDMA queue for a specific queue ID and direction, by following the steps outlined in the QDMA specification from PG347 (v3.4), p300 - 302.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>data</strong> – Pointer to the bus driver data structure, containing Coyote device information </p></li>
+<li><p><strong>qid</strong> – Queue ID </p></li>
+<li><p><strong>c2h</strong> – Direction of the engine (1 for C2H, 0 for H2C) </p></li>
+<li><p><strong>is_mm</strong> – Memory mapped (1) or streaming (0) queue </p></li>
+<li><p><strong>mm_chn</strong> – Memory mapped channel ID (0 or 1); only relevant if is_mm is set to 1 </p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>0 on success, negative error code on failure </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv418cpm5_enable_queuesP15bus_driver_data">
+<span id="_CPPv318cpm5_enable_queuesP15bus_driver_data"></span><span id="_CPPv218cpm5_enable_queuesP15bus_driver_data"></span><span id="cpm5_enable_queues__bus_driver_dataP"></span><span class="target" id="pci__qdma__cpm5__ext_8h_1af83584a860ba6e7d47f4ebe2825cd0e1"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">cpm5_enable_queues</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="n"><span class="pre">bus_driver_data</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">data</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv418cpm5_enable_queuesP15bus_driver_data" title="Link to this definition"></a><br /></dt>
+<dd><p>Enable QDMA C2H and H2C queues. </p>
+<p>This function iterates through the requested QDMA queues and initializes them by writing the QDMA registers</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>data</strong> – Pointer to the bus driver data structure, containing Coyote device information </p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>0 on success, negative error code on failure </p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv419cpm5_disable_queuesP15bus_driver_data">
+<span id="_CPPv319cpm5_disable_queuesP15bus_driver_data"></span><span id="_CPPv219cpm5_disable_queuesP15bus_driver_data"></span><span id="cpm5_disable_queues__bus_driver_dataP"></span><span class="target" id="pci__qdma__cpm5__ext_8h_1a0b524079636658762411a88b224e1a6e"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">cpm5_disable_queues</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="n"><span class="pre">bus_driver_data</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">data</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv419cpm5_disable_queuesP15bus_driver_data" title="Link to this definition"></a><br /></dt>
+<dd><p>Disable all active QDMA queues. </p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>data</strong> – Pointer to the bus driver data structure, containing Coyote device information </p>
+</dd>
+</dl>
+</dd></dl>
+
+</div>
+</section>
+<section id="pci-qdma-cpm4-ext-h">
+<h2>pci_qdma_cpm4_ext.h<a class="headerlink" href="#pci-qdma-cpm4-ext-h" title="Link to this heading"></a></h2>
+<p>Queue setup for the QDMA of CPM4 devices (VCK5000); the rest of the QDMA driver is in pci_qdma_core.h. </p>
+<p>For Coyote, the CPM4 QDMA differs from the CPM5 QDMA (pci_qdma_cpm5_ext.h) in three ways:<ol class="arabic simple">
+<li><p>Queue contexts have four data registers instead of eight, which also moves the mask and the command register</p></li>
+<li><p>The function map is a register instead of a context, and there is no host profile</p></li>
+<li><p>Card-to-host transfers need a completion ring (see hw/hdl/static/cpm4_qdma_shim.v)</p></li>
+</ol>
+</p>
+<p>Register offsets and contexts are the same as in qdma_cpm4_reg.h from the AMD QDMA driver (<a class="reference external" href="https://github.com/Xilinx/dma_ip_drivers">https://github.com/Xilinx/dma_ip_drivers</a>) </p>
+<div class="breathe-sectiondef docutils container">
+<p class="breathe-sectiondef-title rubric" id="breathe-section-title-functions">Functions</p>
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv418cpm4_enable_queuesP15bus_driver_data">
+<span id="_CPPv318cpm4_enable_queuesP15bus_driver_data"></span><span id="_CPPv218cpm4_enable_queuesP15bus_driver_data"></span><span id="cpm4_enable_queues__bus_driver_dataP"></span><span class="target" id="pci__qdma__cpm4__ext_8h_1ae387b2ecc9b8ec3f739be3bdae1e15dc"></span><span class="kt"><span class="pre">int</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">cpm4_enable_queues</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="n"><span class="pre">bus_driver_data</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">bd_data</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv418cpm4_enable_queuesP15bus_driver_data" title="Link to this definition"></a><br /></dt>
+<dd><p>CPM4 version of cpm5_enable_queues; enables the same queues and returns 0 on success, negative error code otherwise. </p>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv419cpm4_disable_queuesP15bus_driver_data">
+<span id="_CPPv319cpm4_disable_queuesP15bus_driver_data"></span><span id="_CPPv219cpm4_disable_queuesP15bus_driver_data"></span><span id="cpm4_disable_queues__bus_driver_dataP"></span><span class="target" id="pci__qdma__cpm4__ext_8h_1af2fb77707522352c627f615e06e32846"></span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="sig-name descname"><span class="n"><span class="pre">cpm4_disable_queues</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">struct</span></span><span class="w"> </span><span class="n"><span class="pre">bus_driver_data</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">bd_data</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv419cpm4_disable_queuesP15bus_driver_data" title="Link to this definition"></a><br /></dt>
+<dd><p>CPM4 version of cpm5_disable_queues. </p>
+</dd></dl>
+
+</div>
 </section>
 </section>
 
