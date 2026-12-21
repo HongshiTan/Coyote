@@ -119,7 +119,7 @@
 <div><ul class="simple">
 <li><p><strong>Linux</strong>: For the basic Coyote functionality, Linux &gt;= 5 is sufficient. We have extensively tested Coyote with Linux 5.4, Linux 5.15, Linux 6.2 and Linux 6.8.</p></li>
 <li><p><strong>CMake</strong>: <em>CMake</em> &gt;= 3.16 with support for <em>C++17</em></p></li>
-<li><p><strong>Vivado/Vitis</strong>: Coyote has to be built with the full Vivado suite, including Vitis HLS. Coyote supports Vivado/Vitis HLS 2022.2 to 2026.1 (2022.1 is deprecated and no longer actively supported, but should still work). On the V80, the pre-routed static checkpoint requires Vivado 2024.2 or newer; older versions must rebuild the static layer (<code class="docutils literal notranslate"><span class="pre">BUILD_STATIC=1</span> <span class="pre">BUILD_SHELL=0</span></code>).
+<li><p><strong>Vivado/Vitis</strong>: Coyote has to be built with the full Vivado suite, including Vitis HLS. Coyote supports Vivado/Vitis HLS 2022.2 to 2026.1 (2022.1 is deprecated and no longer actively supported, but should still work). On the V80, the pre-routed static checkpoint requires Vivado 2024.2 or newer; older versions must rebuild the static layer (<code class="docutils literal notranslate"><span class="pre">BUILD_STATIC=1</span> <span class="pre">BUILD_SHELL=0</span></code>). On the VCK5000, the PCIe link has only been tested on hardware with Vivado 2022.1.
 All network-related Coyote configurations are built using the UltraScale+ Integrated 100G Ethernet Subsystem, for which a valid license must be obtained.</p></li>
 <li><p><strong>Hugepages enabled</strong></p></li>
 <li><p><strong>Additional information</strong>: For GPU peer-to-peer (P2P) support, Linux &gt;= 6.2 is required with AMD ROCm &gt;= 6.0 or NVIDIA CUDA &gt;= 12.2 (open-source driver, built with <code class="docutils literal notranslate"><span class="pre">-DEN_CUDA=1</span></code>). If using Coyote’s Python run-time, pyCoyote, Python &gt;= 3.8 is required with pip installed.</p></li>
@@ -129,7 +129,7 @@ All network-related Coyote configurations are built using the UltraScale+ Integr
 <li><p>Hardware:</p>
 <blockquote>
 <div><ul class="simple">
-<li><p><strong>FPGA</strong>: Coyote currently supports the AMD Alveo U55C, U280, U250, U200, and, more recently, the V80 (though currently without networking).</p></li>
+<li><p><strong>FPGA</strong>: Coyote currently supports the AMD Alveo U55C, U280, U250, U200, and, more recently, the V80 (though currently without networking). Preliminary support for the AMD VCK5000 is described in <a class="reference internal" href="vck5000-notes.html#vck5000-notes"><span class="std std-ref">VCK5000 notes</span></a>.</p></li>
 <li><p><strong>GPU</strong>: For GPU peer-to-peer (P2P) support, Coyote currently supports AMD Instinct Accelerator cards and NVIDIA GPUs. We extensively tested P2P functionality on AMD Instinct MI100 and MI210 and NVIDIA L4 GPUs, but other similar GPUs will also work.</p></li>
 </ul>
 </div></blockquote>

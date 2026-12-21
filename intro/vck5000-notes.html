@@ -53,7 +53,7 @@
 <li class="toctree-l1 current"><a class="current reference internal" href="#">VCK5000 notes</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="#introduction">Introduction</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#how-to-use-coyote-on-a-vck5000">How to use Coyote on a VCK5000?</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#ddr-configuration-performance">DDR configuration &amp; performance</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#ddr-configuration">DDR configuration</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#networking">Networking</a></li>
 </ul>
 </li>
@@ -111,7 +111,8 @@ In Coyote, it uses the same shell, driver and software as the V80; only the stat
 </section>
 <section id="how-to-use-coyote-on-a-vck5000">
 <h2>How to use Coyote on a VCK5000?<a class="headerlink" href="#how-to-use-coyote-on-a-vck5000" title="Link to this heading"></a></h2>
-<p>The hardware must be built with Vivado and Vitis HLS <strong>2022.1</strong>, since the PCIe link of the CPM4 does not come up with newer versions of the CIPS IP, and always includes the static layer:</p>
+<p>The hardware always includes the static layer, and the PCIe configuration is fixed to Gen4x8 (<code class="docutils literal notranslate"><span class="pre">PCIE_GEN=4</span></code>).
+The block designs can be created with Vivado 2022.1 to 2026.1, but the PCIe link of the CPM4 has only been tested on hardware with Vivado and Vitis HLS <strong>2022.1</strong> (it did not come up with 2023.2); CMake warns for other versions:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">cd</span><span class="w"> </span>examples/01_hello_world/hw
 mkdir<span class="w"> </span>build<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">cd</span><span class="w"> </span>build
 cmake<span class="w"> </span>../<span class="w"> </span>-DFDEV_NAME<span class="o">=</span>vck5000<span class="w"> </span>-DBUILD_STATIC<span class="o">=</span><span class="m">1</span><span class="w"> </span>-DBUILD_SHELL<span class="o">=</span><span class="m">0</span><span class="w"> </span>-DEN_SHELL_PBLOCK<span class="o">=</span><span class="m">0</span>
@@ -122,64 +123,23 @@ make<span class="w"> </span>project<span class="w"> </span><span class="o">&amp;
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">cd</span><span class="w"> </span>driver<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>make<span class="w"> </span><span class="nv">TARGET_PLATFORM</span><span class="o">=</span>versal
 </pre></div>
 </div>
-<p>The script <cite>scripts/vck5000/program_and_test.sh</cite> programs a card over JTAG, re-scans the PCIe bus, inserts the driver and runs a test:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>scripts/vck5000/program_and_test.sh<span class="w"> </span>-p<span class="w"> </span>&lt;build&gt;/bitstreams/cyt_top.pdi<span class="w"> </span>-d<span class="w"> </span>driver/build/coyote_driver.ko<span class="w"> </span>--<span class="w"> </span>examples/01_hello_world/sw/build/test
-</pre></div>
-</div>
+<p>Program the card over JTAG (e.g. with the Vivado hardware manager), then re-scan the PCIe bus and insert the driver, as for the other boards.</p>
 </section>
-<section id="ddr-configuration-performance">
-<h2>DDR configuration &amp; performance<a class="headerlink" href="#ddr-configuration-performance" title="Link to this heading"></a></h2>
-<p>As in opendpu, each of the four DDR4 channels (4 GB) has its own memory controller and is a block of the card memory.
+<section id="ddr-configuration">
+<h2>DDR configuration<a class="headerlink" href="#ddr-configuration" title="Link to this heading"></a></h2>
+<p>Each of the four DDR4 channels (4 GB) has its own memory controller and is a block of the card memory.
 Card stream <cite>t</cite> (<cite>t = vfid * N_CARD_AXI + dest</cite>) is bound to the controller <cite>t % 4</cite>, and only reaches this block, without striping.
-Hence, a buffer for the card stream <cite>dest</cite> must be mapped with <cite>mem_block = dest</cite> (<cite>userMap(vaddr, len, dest)</cite>, or <cite>.mem_block = dest</cite> in <cite>getMem</cite>), so that the driver allocates its pages in the right block; the default, <cite>mem_block = -1</cite>, is the block of stream 0.
+Hence, a buffer for the card stream <cite>dest</cite> must be mapped with <cite>mem_block = dest</cite> (<cite>userMap(vaddr, len, dest)</cite>, or <cite>.mem_block = dest</cite> in <cite>getMem</cite>), so that the driver allocates its pages in the right block. With more than one card stream per vFPGA (<cite>N_CARD_AXI &gt; 1</cite>), the default, <cite>mem_block = -1</cite>, sets no block: mapping such a buffer fails unless its card memory is allocated lazily; it then takes the block of the first card stream that accesses it.
 Accesses of a stream to another block are not executed: the NoC answers them with an error.
 Migrations between host and card memory reach all four blocks.
-Up to 8 card streams (<cite>N_REGIONS * N_CARD_AXI</cite>) are supported, and up to 4 with <cite>EN_RDMA</cite>.</p>
-<p>The reads and writes of each stream enter the NoC through separate ports at fixed locations, close to their controller, and no two streams share a NoC link in the same direction.
-The benchmark in <cite>scripts/vck5000/perf_card</cite> measures the bandwidth and checks the data:</p>
-<table class="docutils align-default" id="id2">
-<caption><span class="caption-number">Table 1 </span><span class="caption-text">Card memory bandwidth for 4 MB requests [GB/s]</span><a class="headerlink" href="#id2" title="Link to this table"></a></caption>
-<thead>
-<tr class="row-odd"><th class="head"><p>Streams</p></th>
-<th class="head"><p>Read</p></th>
-<th class="head"><p>Write</p></th>
-<th class="head"><p>Read + write</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p>1</p></td>
-<td><p>15.2</p></td>
-<td><p>14.7</p></td>
-<td><p>18.6</p></td>
-</tr>
-<tr class="row-odd"><td><p>2</p></td>
-<td><p>30.3</p></td>
-<td><p>29.4</p></td>
-<td><p>37.2</p></td>
-</tr>
-<tr class="row-even"><td><p>4</p></td>
-<td><p>60.6</p></td>
-<td><p>58.8</p></td>
-<td><p>74.2</p></td>
-</tr>
-<tr class="row-odd"><td><p>8</p></td>
-<td><p>77.1</p></td>
-<td><p>96.8</p></td>
-<td><p>71.2</p></td>
-</tr>
-</tbody>
-</table>
-<p>With more than 4 streams, streams <cite>t</cite> and <cite>t + 4</cite> share a controller, and their buffers should be in different DDR banks: the bank group changes every 64 bytes and the bank every 16 KB, so that a stream uses one bank of each bank group for 16 KB, and all 8 banks in 64 KB.
-Buffers that start at the same offset in their 2 MB pages keep switching between rows of the same bank, which limits the writes of 8 streams to about 60 GB/s and concurrent reads and writes to 48 GB/s.
-The benchmark therefore starts stream <cite>j</cite> at <cite>j * 8 KB</cite> into its buffer, so that streams <cite>t</cite> and <cite>t + 4</cite> are 32 KB apart.
-A single stream that copies data inside the card memory (example 01) runs with 8.1 GB/s.
-Migrations between host and card memory run with about 12 GB/s for huge pages (2 MB).</p>
+Up to 8 card streams (<cite>N_REGIONS * N_CARD_AXI</cite>) are supported, and up to 4 with <cite>EN_RDMA</cite>.
+Streams <cite>t</cite> and <cite>t + 4</cite> share a controller; their buffers should not start at the same offset in their 2 MB pages (e.g. offset them by 8 KB), since they would otherwise keep switching between rows of the same DDR bank.</p>
 </section>
 <section id="networking">
 <h2>Networking<a class="headerlink" href="#networking" title="Link to this heading"></a></h2>
 <p>With <cite>EN_RDMA=1</cite>, the Versal’s 100G Ethernet MAC (MRMAC) replaces the CMAC of the Alveo cards; the network stack and the RDMA core are the same.
 The port runs at 100G with RS-FEC and without auto-negotiation, hence the switch port (or the NIC) must be set to the same.
-The link comes up by itself after programming; the debug core <cite>vio_link</cite> shows its state in the Vivado hardware manager and can switch on a loopback inside the transceivers, for a test without a cable.
+The link comes up by itself after programming.
 The RDMA retransmission buffer (256 MB) is in the first half of channel 0, and each of the four blocks has 2 GB for the vFPGAs (8 GB in total).</p>
 </section>
 </section>
